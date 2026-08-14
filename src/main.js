@@ -20,7 +20,7 @@ scene("game", () => {
     const level = addLevel([
         // Design the level layout with symbols
         "=         @    $$       =",
-        "=         ==?  ==       =",
+        "=         ???  ==       =",
         "=                       =",
         "=                       =",        
         "=         =======       =",
@@ -133,10 +133,10 @@ scene("game", () => {
         }
     }
 
-        player.onUpdate(() => {
-            let  cp = getCamPos();
-            camPos(cp.lerp(player.pos, 0.05));
-        })    
+    player.onUpdate(() => {
+        let  cp = getCamPos();
+        camPos(cp.lerp(player.pos, 0.05));
+    })    
 
     // jump when user press space
     onKeyPress("space", jump);
@@ -165,14 +165,30 @@ scene("game", () => {
     player.onCollide("cool", (obj, col) => {
         
         if (player.pos.y > obj.pos.y) {
+            waveObj(obj);
+            /*
             console.log(col);
             
             obj.use(move(UP, 30));
             wait(3, () => {
                 obj.unuse('move');
             });
+            */
         }
     });
+
+    let wave = [];
+
+    const waveObj = (obj) => {
+        wave.push({
+            gameobj: obj,
+            sin: 0,
+            endangle: 0 + 180,
+            step: 5,
+            start: obj.pos.y,
+            multi: -30
+        });
+    }
 
 
     // lose if player collides with any game obj with tag "tree"
@@ -200,7 +216,20 @@ scene("game", () => {
     onUpdate(() => {
         score++;
         scoreLabel.text = score;
+        let cpos = getCamPos();
+        scoreLabel.pos = new Vec2(cpos.x - (width() /2) + 24, cpos.y - (height() /2) + 24);
 
+        wave.forEach((waveObj) => {
+            waveObj.gameobj.pos.y = waveObj.start + (waveObj.multi * Math.sin(waveObj.sin * Math.PI / 180));
+            waveObj.sin += waveObj.step;
+            if(waveObj.sin > waveObj.endangle) {
+                waveObj.gameobj.pos.y = waveObj.start;
+                let idx = wave.findIndex((element) => element.gameobj === waveObj.gameobj);
+                console.log(idx);
+                wave.splice(idx, 1);
+            }
+        });
+        
     });
 
     let lrp = 0.01;
